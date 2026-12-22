@@ -1,10 +1,63 @@
+"use client";
+
+import { useState } from "react";
+
+type Mesaj = { rol: "kullanici" | "asistan"; metin: string };
+
 export default function Sayfa() {
-  const saat = new Date().toLocaleTimeString("tr-TR");
+  const [mesajlar, setMesajlar] = useState<Mesaj[]>([]);
+  const [soru, setSoru] = useState("");
+  const [bekliyor, setBekliyor] = useState(false);
+
+  function ekle(mesaj: Mesaj) {
+    setMesajlar((onceki) => [...onceki, mesaj]);
+  }
+
+  async function gonder(olay: React.FormEvent) {
+    olay.preventDefault();
+    if (!soru.trim() || bekliyor) return;
+
+    ekle({ rol: "kullanici", metin: soru });
+    setSoru("");
+    setBekliyor(true);
+
+    try {
+      const yanit = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ soru }),
+      });
+      const veri = await yanit.json();
+      ekle({ rol: "asistan", metin: yanit.ok ? veri.cevap : veri.hata });
+    } catch {
+      ekle({ rol: "asistan", metin: "Sunucuya ulaşılamadı" });
+    } finally {
+      setBekliyor(false);
+    }
+  }
 
   return (
-    <main className="p-6">
+    <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
       <h1 className="text-2xl font-bold">Mini AI Hub</h1>
-      <p>Sayfa şu saatte hazırlandı: {saat}</p>
+
+      {mesajlar.map((m, i) => (
+        <p key={i} className="whitespace-pre-wrap rounded border p-3">
+          <strong>{m.rol === "kullanici" ? "Sen" : "Asistan"}:</strong> {m.metin}
+        </p>
+      ))}
+      {bekliyor && <p>Yazıyor...</p>}
+
+      <form onSubmit={gonder} className="flex gap-2">
+        <input
+          value={soru}
+          onChange={(e) => setSoru(e.target.value)}
+          placeholder="Bir soru yaz"
+          className="flex-1 rounded border p-2"
+        />
+        <button disabled={bekliyor} className="rounded border px-4">
+          Gönder
+        </button>
+      </form>
     </main>
   );
 }
