@@ -31,10 +31,29 @@ export default function Sayfa() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mesajlar: yeniMesajlar.slice(-21) }),
       });
-      const veri = await yanit.json();
-      ekle({ rol: "asistan", metin: yanit.ok ? veri.cevap : veri.hata });
+
+      if (!yanit.ok || !yanit.body) {
+        const veri = await yanit.json();
+        ekle({ rol: "asistan", metin: veri.hata });
+        return;
+      }
+
+      const okuyucu = yanit.body.getReader();
+      const cozucu = new TextDecoder();
+      let cevap = "";
+
+      while (true) {
+        const { done, value } = await okuyucu.read();
+        if (done) break;
+        cevap += cozucu.decode(value, { stream: true });
+        setMesajlar([...yeniMesajlar, { rol: "asistan", metin: cevap }]);
+      }
+
+      if (!cevap) {
+        ekle({ rol: "asistan", metin: "Cevap üretemedim, tekrar dener misin?" });
+      }
     } catch {
-      ekle({ rol: "asistan", metin: "Sunucuya ulaşılamadı" });
+      ekle({ rol: "asistan", metin: "Bağlantı koptu, tekrar dener misin?" });
     } finally {
       setBekliyor(false);
     }

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { llmCevap } from "@/lib/llm";
+import { llmAkis } from "@/lib/llm";
 
 const MesajSemasi = z.object({
   rol: z.enum(["kullanici", "asistan"]),
@@ -15,19 +15,32 @@ export async function POST(request: Request) {
   const istek = IstekSemasi.safeParse(govde);
 
   if (!istek.success) {
-    return Response.json(
-      { hata: "Geçersiz istek" },
-      { status: 400 },
-    );
+    return Response.json({ hata: "Geçersiz istek" }, { status: 400 });
   }
 
   try {
-    return Response.json(await llmCevap(istek.data.mesajlar));
+    const akis = await llmAkis(istek.data.mesajlar);
+    const kodlayici = new TextEncoder();
+
+    const cevapAkisi = new ReadableStream({
+      async start(kontrol) {
+        try {
+          for await (const parca of akis) {
+            if (parca.text) kontrol.enqueue(kodlayici.encode(parca.text));
+          }
+          kontrol.close();
+        } catch (hata) {
+          console.error("Akış yarıda kesildi:", hata);
+          kontrol.error(hata);
+        }
+      },
+    });
+
+    return new Response(cevapAkisi, {
+      headers: { "Content-Type": "text/plain; charset=utf-8" },
+    });
   } catch (hata) {
     console.error("LLM hatası:", hata);
-    return Response.json(
-      { hata: "Şu an cevap veremiyorum" },
-      { status: 502 },
-    );
+    return Response.json({ hata: "Şu an cevap veremiyorum" }, { status: 502 });
   }
 }

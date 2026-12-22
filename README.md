@@ -5,6 +5,8 @@ Next.js ve TypeScript ile adım adım geliştirdiğim kurumsal yapay zekâ asist
 ## Şu ana kadar yapılanlar
 - Gemini API bağlantısı (`lib/llm.ts`)
 - Model geçici hata verirse (429/503) yedek modele geçiş
+- Gelen isteği doğrulayan chat API'si (`app/api/chat/route.ts`)
+- Sohbet ekranı (`app/page.tsx`)
 
 ## Kurulum
 ```bash

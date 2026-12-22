@@ -3,9 +3,8 @@ import { ApiError, GoogleGenAI } from "@google/genai";
 const MODELLER = ["gemini-3.5-flash-lite", "gemini-3.6-flash"];
 
 export type Mesaj = { rol: "kullanici" | "asistan"; metin: string };
-export type LlmCevabi = { cevap: string; model: string; token: number };
 
-export async function llmCevap(mesajlar: Mesaj[]): Promise<LlmCevabi> {
+export async function llmAkis(mesajlar: Mesaj[]) {
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
   const contents = mesajlar.map((m) => ({
@@ -15,7 +14,7 @@ export async function llmCevap(mesajlar: Mesaj[]): Promise<LlmCevabi> {
 
   for (const model of MODELLER) {
     try {
-      const sonuc = await ai.models.generateContent({
+      return await ai.models.generateContentStream({
         model,
         contents,
         config: {
@@ -24,11 +23,6 @@ export async function llmCevap(mesajlar: Mesaj[]): Promise<LlmCevabi> {
           temperature: 0.2,
         },
       });
-      return {
-        cevap: sonuc.text || "Cevap üretemedim, tekrar dener misin?",
-        model,
-        token: sonuc.usageMetadata?.totalTokenCount ?? 0,
-      };
     } catch (hata) {
       const gecici =
         hata instanceof ApiError && [429, 503].includes(hata.status);
