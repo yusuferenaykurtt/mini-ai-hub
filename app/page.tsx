@@ -17,7 +17,11 @@ export default function Sayfa() {
     olay.preventDefault();
     if (!soru.trim() || bekliyor) return;
 
-    ekle({ rol: "kullanici", metin: soru });
+    const yeniMesajlar: Mesaj[] = [
+      ...mesajlar,
+      { rol: "kullanici", metin: soru },
+    ];
+    setMesajlar(yeniMesajlar);
     setSoru("");
     setBekliyor(true);
 
@@ -25,7 +29,7 @@ export default function Sayfa() {
       const yanit = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ soru }),
+        body: JSON.stringify({ mesajlar: yeniMesajlar.slice(-21) }),
       });
       const veri = await yanit.json();
       ekle({ rol: "asistan", metin: yanit.ok ? veri.cevap : veri.hata });

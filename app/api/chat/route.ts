@@ -1,8 +1,13 @@
 import { z } from "zod";
 import { llmCevap } from "@/lib/llm";
 
+const MesajSemasi = z.object({
+  rol: z.enum(["kullanici", "asistan"]),
+  metin: z.string().trim().min(1).max(10000),
+});
+
 const IstekSemasi = z.object({
-  soru: z.string().trim().min(1).max(2000),
+  mesajlar: z.array(MesajSemasi).min(1).max(21),
 });
 
 export async function POST(request: Request) {
@@ -11,13 +16,13 @@ export async function POST(request: Request) {
 
   if (!istek.success) {
     return Response.json(
-      { hata: "Soru 1-2000 karakter olmalı" },
+      { hata: "Geçersiz istek" },
       { status: 400 },
     );
   }
 
   try {
-    return Response.json(await llmCevap(istek.data.soru));
+    return Response.json(await llmCevap(istek.data.mesajlar));
   } catch (hata) {
     console.error("LLM hatası:", hata);
     return Response.json(
