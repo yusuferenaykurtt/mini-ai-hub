@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ara } from "@/lib/ara";
 import { mesajEkle, sohbetOlustur, sohbetVarMi, sonMesajlar } from "@/lib/db";
 import { llmAkis } from "@/lib/llm";
 
@@ -28,7 +29,13 @@ export async function POST(request: Request) {
   mesajEkle(sohbetId, { rol: "kullanici", metin: soru });
 
   try {
-    const akis = await llmAkis(sonMesajlar(sohbetId, 21));
+    const parcalar = await ara(soru);
+    console.log(
+      "Bulunan parçalar:",
+      parcalar.map((p) => `${p.baslik} ${p.skor.toFixed(3)}`),
+    );
+
+    const akis = await llmAkis(sonMesajlar(sohbetId, 21), parcalar);
     const kodlayici = new TextEncoder();
 
     const cevapAkisi = new ReadableStream({

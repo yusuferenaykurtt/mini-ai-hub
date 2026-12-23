@@ -11,6 +11,7 @@ Next.js ve TypeScript ile adım adım geliştirdiğim kurumsal yapay zekâ asist
 - Cevapların akarak gelmesi (streaming)
 - Sohbetlerin veritabanına kaydedilmesi (SQLite)
 - Eski sohbetleri listeleme ve kaldığı yerden devam etme
+- RAG: şirket dokümanlarından kaynak göstererek cevap verme
 
 
 ## Kurulum
