@@ -1,5 +1,6 @@
 import Database from "better-sqlite3";
 import type { Mesaj } from "./llm";
+import type { Parca } from "./parcala";
 
 const db = new Database("hub.db");
 db.pragma("foreign_keys = ON");
@@ -15,6 +16,14 @@ db.exec(`
     sohbet_id INTEGER NOT NULL REFERENCES sohbetler(id),
     rol       TEXT NOT NULL,
     metin     TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS parcalar (
+    id     INTEGER PRIMARY KEY,
+    dosya  TEXT NOT NULL,
+    baslik TEXT NOT NULL,
+    metin  TEXT NOT NULL,
+    vektor TEXT NOT NULL
   );
 
   CREATE INDEX IF NOT EXISTS idx_mesajlar_sohbet ON mesajlar(sohbet_id);
@@ -52,4 +61,21 @@ export function sohbetleriGetir(): Sohbet[] {
   return db
     .prepare("SELECT id, baslik FROM sohbetler ORDER BY id DESC LIMIT 50")
     .all() as Sohbet[];
+}
+
+export function parcalariKaydet(
+  dosya: string,
+  parcalar: Parca[],
+  vektorler: number[][],
+): void {
+  const ekle = db.prepare(
+    "INSERT INTO parcalar (dosya, baslik, metin, vektor) VALUES (?, ?, ?, ?)",
+  );
+
+  db.transaction(() => {
+    db.prepare("DELETE FROM parcalar WHERE dosya = ?").run(dosya);
+    parcalar.forEach((p, i) => {
+      ekle.run(dosya, p.baslik, p.metin, JSON.stringify(vektorler[i]));
+    });
+  })();
 }
