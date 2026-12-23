@@ -7,6 +7,10 @@ Next.js ve TypeScript ile adım adım geliştirdiğim kurumsal yapay zekâ asist
 - Model geçici hata verirse (429/503) yedek modele geçiş
 - Gelen isteği doğrulayan chat API'si (`app/api/chat/route.ts`)
 - Sohbet ekranı (`app/page.tsx`)
+- Konuşma geçmişi (son 21 mesaj)
+- Cevapların akarak gelmesi (streaming)
+- Sohbetlerin veritabanına kaydedilmesi (SQLite)
+
 
 ## Kurulum
 ```bash

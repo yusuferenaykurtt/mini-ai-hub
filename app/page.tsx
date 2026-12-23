@@ -6,6 +6,7 @@ type Mesaj = { rol: "kullanici" | "asistan"; metin: string };
 
 export default function Sayfa() {
   const [mesajlar, setMesajlar] = useState<Mesaj[]>([]);
+  const [sohbetId, setSohbetId] = useState<number | null>(null);
   const [soru, setSoru] = useState("");
   const [bekliyor, setBekliyor] = useState(false);
 
@@ -29,8 +30,11 @@ export default function Sayfa() {
       const yanit = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mesajlar: yeniMesajlar.slice(-21) }),
+        body: JSON.stringify({ sohbetId, soru }),
       });
+
+      const gelenId = yanit.headers.get("X-Sohbet-Id");
+      if (gelenId) setSohbetId(Number(gelenId));
 
       if (!yanit.ok || !yanit.body) {
         const veri = await yanit.json();

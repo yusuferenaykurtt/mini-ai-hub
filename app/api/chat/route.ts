@@ -1,13 +1,10 @@
 import { z } from "zod";
+import { mesajEkle, sohbetOlustur, sohbetVarMi, sonMesajlar } from "@/lib/db";
 import { llmAkis } from "@/lib/llm";
 
-const MesajSemasi = z.object({
-  rol: z.enum(["kullanici", "asistan"]),
-  metin: z.string().trim().min(1).max(10000),
-});
-
 const IstekSemasi = z.object({
-  mesajlar: z.array(MesajSemasi).min(1).max(21),
+  sohbetId: z.number().int().positive().nullable(),
+  soru: z.string().trim().min(1).max(2000),
 });
 
 export async function POST(request: Request) {
@@ -15,19 +12,35 @@ export async function POST(request: Request) {
   const istek = IstekSemasi.safeParse(govde);
 
   if (!istek.success) {
-    return Response.json({ hata: "Geçersiz istek" }, { status: 400 });
+    return Response.json(
+      { hata: "Soru 1-2000 karakter olmalı" },
+      { status: 400 },
+    );
   }
 
+  const { soru } = istek.data;
+  if (istek.data.sohbetId && !sohbetVarMi(istek.data.sohbetId)) {
+    return Response.json({ hata: "Sohbet bulunamadı" }, { status: 404 });
+  }
+
+  const sohbetId = istek.data.sohbetId ?? sohbetOlustur(soru.slice(0, 50));
+  const headers = { "X-Sohbet-Id": String(sohbetId) };
+  mesajEkle(sohbetId, { rol: "kullanici", metin: soru });
+
   try {
-    const akis = await llmAkis(istek.data.mesajlar);
+    const akis = await llmAkis(sonMesajlar(sohbetId, 21));
     const kodlayici = new TextEncoder();
 
     const cevapAkisi = new ReadableStream({
       async start(kontrol) {
+        let cevap = "";
         try {
           for await (const parca of akis) {
-            if (parca.text) kontrol.enqueue(kodlayici.encode(parca.text));
+            if (!parca.text) continue;
+            cevap += parca.text;
+            kontrol.enqueue(kodlayici.encode(parca.text));
           }
+          if (cevap) mesajEkle(sohbetId, { rol: "asistan", metin: cevap });
           kontrol.close();
         } catch (hata) {
           console.error("Akış yarıda kesildi:", hata);
@@ -37,10 +50,13 @@ export async function POST(request: Request) {
     });
 
     return new Response(cevapAkisi, {
-      headers: { "Content-Type": "text/plain; charset=utf-8" },
+      headers: { ...headers, "Content-Type": "text/plain; charset=utf-8" },
     });
   } catch (hata) {
     console.error("LLM hatası:", hata);
-    return Response.json({ hata: "Şu an cevap veremiyorum" }, { status: 502 });
+    return Response.json(
+      { hata: "Şu an cevap veremiyorum" },
+      { status: 502, headers },
+    );
   }
 }
