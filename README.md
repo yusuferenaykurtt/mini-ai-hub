@@ -10,6 +10,7 @@ Next.js ve TypeScript ile adım adım geliştirdiğim kurumsal yapay zekâ asist
 - Konuşma geçmişi (son 21 mesaj)
 - Cevapların akarak gelmesi (streaming)
 - Sohbetlerin veritabanına kaydedilmesi (SQLite)
+- Eski sohbetleri listeleme ve kaldığı yerden devam etme
 
 
 ## Kurulum

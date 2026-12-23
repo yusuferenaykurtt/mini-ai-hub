@@ -45,3 +45,11 @@ export function sonMesajlar(sohbetId: number, adet: number): Mesaj[] {
     .all(sohbetId, adet) as Mesaj[];
   return satirlar.reverse();
 }
+
+export type Sohbet = { id: number; baslik: string };
+
+export function sohbetleriGetir(): Sohbet[] {
+  return db
+    .prepare("SELECT id, baslik FROM sohbetler ORDER BY id DESC LIMIT 50")
+    .all() as Sohbet[];
+}

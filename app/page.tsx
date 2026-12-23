@@ -1,14 +1,35 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Mesaj = { rol: "kullanici" | "asistan"; metin: string };
+type Sohbet = { id: number; baslik: string };
 
 export default function Sayfa() {
+  const [sohbetler, setSohbetler] = useState<Sohbet[]>([]);
   const [mesajlar, setMesajlar] = useState<Mesaj[]>([]);
   const [sohbetId, setSohbetId] = useState<number | null>(null);
   const [soru, setSoru] = useState("");
   const [bekliyor, setBekliyor] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/sohbetler")
+      .then((yanit) => yanit.json())
+      .then(setSohbetler)
+      .catch(console.error);
+  }, [sohbetId]);
+
+  function yeniSohbet() {
+    setSohbetId(null);
+    setMesajlar([]);
+  }
+
+  async function sohbetAc(id: number) {
+    const yanit = await fetch(`/api/sohbetler/${id}`);
+    if (!yanit.ok) return;
+    setMesajlar(await yanit.json());
+    setSohbetId(id);
+  }
 
   function ekle(mesaj: Mesaj) {
     setMesajlar((onceki) => [...onceki, mesaj]);
@@ -64,27 +85,49 @@ export default function Sayfa() {
   }
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
-      <h1 className="text-2xl font-bold">Mini AI Hub</h1>
-
-      {mesajlar.map((m, i) => (
-        <p key={i} className="whitespace-pre-wrap rounded border p-3">
-          <strong>{m.rol === "kullanici" ? "Sen" : "Asistan"}:</strong> {m.metin}
-        </p>
-      ))}
-      {bekliyor && <p>Yazıyor...</p>}
-
-      <form onSubmit={gonder} className="flex gap-2">
-        <input
-          value={soru}
-          onChange={(e) => setSoru(e.target.value)}
-          placeholder="Bir soru yaz"
-          className="flex-1 rounded border p-2"
-        />
-        <button disabled={bekliyor} className="rounded border px-4">
-          Gönder
+    <div className="flex min-h-screen">
+      <aside className="flex w-64 flex-col gap-2 border-r p-4">
+        <button
+          onClick={yeniSohbet}
+          disabled={bekliyor}
+          className="rounded border p-2 font-bold"
+        >
+          + Yeni sohbet
         </button>
-      </form>
-    </main>
+        {sohbetler.map((s) => (
+          <button
+            key={s.id}
+            onClick={() => sohbetAc(s.id)}
+            disabled={bekliyor}
+            className={`truncate rounded p-2 text-left ${s.id === sohbetId ? "border font-bold" : ""}`}
+          >
+            {s.baslik}
+          </button>
+        ))}
+      </aside>
+
+      <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-6">
+        <h1 className="text-2xl font-bold">Mini AI Hub</h1>
+
+        {mesajlar.map((m, i) => (
+          <p key={i} className="whitespace-pre-wrap rounded border p-3">
+            <strong>{m.rol === "kullanici" ? "Sen" : "Asistan"}:</strong> {m.metin}
+          </p>
+        ))}
+        {bekliyor && <p>Yazıyor...</p>}
+
+        <form onSubmit={gonder} className="flex gap-2">
+          <input
+            value={soru}
+            onChange={(e) => setSoru(e.target.value)}
+            placeholder="Bir soru yaz"
+            className="flex-1 rounded border p-2"
+          />
+          <button disabled={bekliyor} className="rounded border px-4">
+            Gönder
+          </button>
+        </form>
+      </main>
+    </div>
   );
 }
