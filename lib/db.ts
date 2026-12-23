@@ -79,3 +79,12 @@ export function parcalariKaydet(
     });
   })();
 }
+
+export type KayitliParca = Parca & { vektor: number[] };
+
+export function parcalariGetir(): KayitliParca[] {
+  const satirlar = db
+    .prepare("SELECT baslik, metin, vektor FROM parcalar")
+    .all() as (Parca & { vektor: string })[];
+  return satirlar.map((s) => ({ ...s, vektor: JSON.parse(s.vektor) }));
+}
