@@ -1,6 +1,6 @@
 import OpenAI from "openai";
 import type { Mesaj } from "./llm";
-import { TOOL_KURALLARI, TOOLS, toolCalistir } from "./tools";
+import { toolKurallari, TOOLS, toolCalistir } from "./tools";
 
 const EN_FAZLA_TUR = 5;
 
@@ -17,7 +17,7 @@ export async function azureAkis(
   });
 
   const gecmis: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
-    { role: "system", content: `${talimat}\n\n${TOOL_KURALLARI}` },
+     { role: "system", content: `${talimat}\n\n${toolKurallari()}` },
     ...mesajlar.map((m) => ({
       role: m.rol === "kullanici" ? ("user" as const) : ("assistant" as const),
       content: m.metin,
@@ -65,7 +65,7 @@ export async function azureAkis(
       });
 
       for (const i of istekler) {
-        const sonuc = toolCalistir(i.ad, calisanId);
+                const sonuc = toolCalistir(i.ad, i.argumanlar, calisanId);
         console.log(`Tool çalıştı: ${i.ad} → ${sonuc}`);
         gecmis.push({ role: "tool", tool_call_id: i.id, content: sonuc });
       }

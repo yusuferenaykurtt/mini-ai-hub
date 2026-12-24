@@ -13,6 +13,10 @@ Next.js ve TypeScript ile adım adım geliştirdiğim kurumsal yapay zekâ asist
 - Eski sohbetleri listeleme ve kaldığı yerden devam etme
 - RAG: şirket dokümanlarından kaynak göstererek cevap verme
 - Takip sorularını tamamlama (query rewriting)
+- Azure OpenAI ile cevap üretme, yoğunlukta Gemini'ye geçiş
+- Agent döngüsü ve tool calling (kalan izin sorgulama)
+- Onaylı izin talebi oluşturma (kurallar kodda doğrulanıyor)
+
 
 ## Kurulum
 ```bash
