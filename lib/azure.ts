@@ -1,35 +1,80 @@
 import OpenAI from "openai";
 import type { Mesaj } from "./llm";
+import { TOOL_KURALLARI, TOOLS, toolCalistir } from "./tools";
+
+const EN_FAZLA_TUR = 5;
+
+type ToolIstegi = { id: string; ad: string; argumanlar: string };
 
 export async function azureAkis(
   talimat: string,
   mesajlar: Mesaj[],
+  calisanId: number,
 ): Promise<AsyncIterable<string>> {
   const istemci = new OpenAI({
     baseURL: process.env.AZURE_OPENAI_ENDPOINT,
     apiKey: process.env.AZURE_OPENAI_API_KEY,
   });
 
-  const akis = await istemci.chat.completions.create({
-    model: process.env.AZURE_OPENAI_DEPLOYMENT ?? "gpt-4.1-mini",
-    messages: [
-      { role: "system", content: talimat },
-      ...mesajlar.map((m) => ({
-        role: m.rol === "kullanici" ? ("user" as const) : ("assistant" as const),
-        content: m.metin,
-      })),
-    ],
-    temperature: 0.2,
-    stream: true,
-  });
+  const gecmis: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
+    { role: "system", content: `${talimat}\n\n${TOOL_KURALLARI}` },
+    ...mesajlar.map((m) => ({
+      role: m.rol === "kullanici" ? ("user" as const) : ("assistant" as const),
+      content: m.metin,
+    })),
+  ];
 
-  async function* metinler() {
-    for await (const parca of akis) {
-      const metin = parca.choices[0]?.delta?.content;
-      if (metin) yield metin;
-    }
+  function modeleSor() {
+    return istemci.chat.completions.create({
+      model: process.env.AZURE_OPENAI_DEPLOYMENT ?? "gpt-4.1-mini",
+      messages: gecmis,
+      tools: TOOLS,
+      temperature: 0.2,
+      stream: true,
+    });
   }
-  return metinler();
+
+  let akis = await modeleSor();
+
+  async function* agentDongusu() {
+    for (let tur = 1; tur <= EN_FAZLA_TUR; tur++) {
+      const istekler: ToolIstegi[] = [];
+
+      for await (const parca of akis) {
+        const delta = parca.choices[0]?.delta;
+        if (delta?.content) yield delta.content;
+
+        for (const p of delta?.tool_calls ?? []) {
+          istekler[p.index] ??= { id: "", ad: "", argumanlar: "" };
+          istekler[p.index].id += p.id ?? "";
+          istekler[p.index].ad += p.function?.name ?? "";
+          istekler[p.index].argumanlar += p.function?.arguments ?? "";
+        }
+      }
+
+      if (istekler.length === 0) return;
+
+      gecmis.push({
+        role: "assistant",
+        content: null,
+        tool_calls: istekler.map((i) => ({
+          id: i.id,
+          type: "function",
+          function: { name: i.ad, arguments: i.argumanlar },
+        })),
+      });
+
+      for (const i of istekler) {
+        const sonuc = toolCalistir(i.ad, calisanId);
+        console.log(`Tool çalıştı: ${i.ad} → ${sonuc}`);
+        gecmis.push({ role: "tool", tool_call_id: i.id, content: sonuc });
+      }
+
+      akis = await modeleSor();
+    }
+    yield "Bu isteği tamamlayamadım, daha kısa sorar mısın?";
+  }
+  return agentDongusu();
 }
 
 export function geciciAzureHatasi(hata: unknown): boolean {

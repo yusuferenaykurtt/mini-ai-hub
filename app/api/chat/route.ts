@@ -4,6 +4,7 @@ import { mesajEkle, sohbetOlustur, sohbetVarMi, sonMesajlar } from "@/lib/db";
 import { llmAkis } from "@/lib/llm";
 import { soruyuTamamla } from "@/lib/soruyuTamamla";
 
+const CALISAN_ID = 1;
 const IstekSemasi = z.object({
   sohbetId: z.number().int().positive().nullable(),
   soru: z.string().trim().min(1).max(2000),
@@ -40,7 +41,7 @@ export async function POST(request: Request) {
       parcalar.map((p) => `${p.baslik} ${p.skor.toFixed(3)}`),
     );
 
-    const akis = await llmAkis(mesajlar, parcalar);
+    const akis = await llmAkis(mesajlar, parcalar, CALISAN_ID);
     const kodlayici = new TextEncoder();
 
     const cevapAkisi = new ReadableStream({

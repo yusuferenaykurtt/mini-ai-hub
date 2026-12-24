@@ -24,6 +24,7 @@ ${bilgiler}`;
 export async function llmAkis(
   mesajlar: Mesaj[],
   parcalar: Parca[],
+    calisanId: number,
 ): Promise<AsyncIterable<string>> {
   const talimat = systemPrompt(parcalar);
 
@@ -32,7 +33,7 @@ export async function llmAkis(
   }
 
   try {
-    const akis = await azureAkis(talimat, mesajlar);
+        const akis = await azureAkis(talimat, mesajlar, calisanId);
     console.log("Cevaplayan: Azure OpenAI");
     return akis;
   } catch (hata) {
