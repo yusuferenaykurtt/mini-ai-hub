@@ -48,9 +48,8 @@ export async function POST(request: Request) {
         let cevap = "";
         try {
           for await (const parca of akis) {
-            if (!parca.text) continue;
-            cevap += parca.text;
-            kontrol.enqueue(kodlayici.encode(parca.text));
+            cevap += parca;
+            kontrol.enqueue(kodlayici.encode(parca));
           }
           if (cevap) mesajEkle(sohbetId, { rol: "asistan", metin: cevap });
           kontrol.close();

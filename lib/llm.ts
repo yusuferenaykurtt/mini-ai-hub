@@ -1,7 +1,6 @@
-import { ApiError, GoogleGenAI } from "@google/genai";
+import { azureAkis, geciciAzureHatasi } from "./azure";
+import { geminiAkis } from "./gemini";
 import type { Parca } from "./parcala";
-
-const MODELLER = ["gemini-3.5-flash-lite", "gemini-3.6-flash"];
 
 export type Mesaj = { rol: "kullanici" | "asistan"; metin: string };
 
@@ -22,30 +21,23 @@ BİLGİLER:
 ${bilgiler}`;
 }
 
-export async function llmAkis(mesajlar: Mesaj[], parcalar: Parca[]) {
-  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+export async function llmAkis(
+  mesajlar: Mesaj[],
+  parcalar: Parca[],
+): Promise<AsyncIterable<string>> {
+  const talimat = systemPrompt(parcalar);
 
-  const contents = mesajlar.map((m) => ({
-    role: m.rol === "kullanici" ? "user" : "model",
-    parts: [{ text: m.metin }],
-  }));
-
-  for (const model of MODELLER) {
-    try {
-      return await ai.models.generateContentStream({
-        model,
-        contents,
-        config: {
-          systemInstruction: systemPrompt(parcalar),
-          temperature: 0.2,
-        },
-      });
-    } catch (hata) {
-      const gecici =
-        hata instanceof ApiError && [429, 503].includes(hata.status);
-      if (!gecici) throw hata;
-      console.warn(`${model} cevap vermedi (${hata.status}), sıradaki deneniyor`);
-    }
+  if (!process.env.AZURE_OPENAI_ENDPOINT) {
+    return geminiAkis(talimat, mesajlar);
   }
-  throw new Error("Hiçbir model cevap vermedi");
+
+  try {
+    const akis = await azureAkis(talimat, mesajlar);
+    console.log("Cevaplayan: Azure OpenAI");
+    return akis;
+  } catch (hata) {
+    if (!geciciAzureHatasi(hata)) throw hata;
+    console.warn("Azure şu an cevap vermiyor, Gemini'ye geçiliyor:", hata);
+    return geminiAkis(talimat, mesajlar);
+  }
 }
