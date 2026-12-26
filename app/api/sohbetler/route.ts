@@ -1,7 +1,9 @@
-import { connection } from "next/server";
 import { sohbetleriGetir } from "@/lib/db";
+import { aktifCalisan } from "@/lib/oturum";
 
 export async function GET() {
-  await connection();
+  if (!(await aktifCalisan())) {
+    return Response.json({ hata: "Giriş yapmalısın" }, { status: 401 });
+  }
   return Response.json(sohbetleriGetir());
 }

@@ -16,7 +16,8 @@ Next.js ve TypeScript ile adım adım geliştirdiğim kurumsal yapay zekâ asist
 - Azure OpenAI ile cevap üretme, yoğunlukta Gemini'ye geçiş
 - Agent döngüsü ve tool calling (kalan izin sorgulama)
 - Onaylı izin talebi oluşturma (kurallar kodda doğrulanıyor)
-
+- Aynı izin agent'ının LangGraph ile kurulmuş örneği (`ornekler/langgraph-izin.ts`)
+- Kullanıcı girişi (JWT, httpOnly çerez, hash'lenmiş parola)
 
 ## Kurulum
 ```bash

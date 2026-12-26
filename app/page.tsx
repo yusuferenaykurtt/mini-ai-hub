@@ -13,11 +13,18 @@ export default function Sayfa() {
   const [bekliyor, setBekliyor] = useState(false);
 
   useEffect(() => {
-    fetch("/api/sohbetler")
-      .then((yanit) => yanit.json())
-      .then(setSohbetler)
-      .catch(console.error);
+    async function listeyiYukle() {
+      const yanit = await fetch("/api/sohbetler");
+      if (yanit.status === 401) window.location.assign("/giris");
+      else if (yanit.ok) setSohbetler(await yanit.json());
+    }
+    listeyiYukle().catch(console.error);
   }, [sohbetId]);
+
+  async function cikisYap() {
+    await fetch("/api/cikis", { method: "POST" });
+    window.location.assign("/giris");
+  }
 
   function yeniSohbet() {
     setSohbetId(null);
@@ -104,6 +111,9 @@ export default function Sayfa() {
             {s.baslik}
           </button>
         ))}
+        <button onClick={cikisYap} className="mt-auto rounded border p-2">
+          Çıkış yap
+        </button>
       </aside>
 
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-6">
