@@ -2,7 +2,7 @@ import Database from "better-sqlite3";
 import type { Mesaj } from "./llm";
 import type { Parca } from "./parcala";
 
-export const db = new Database("hub.db");
+export const db = new Database(process.env.DB_YOLU ?? "hub.db");
 db.pragma("foreign_keys = ON");
 
 db.exec(`
