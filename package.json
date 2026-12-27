@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+        "test": "tsx --test \"testler/*.test.ts\"",
     "lint": "eslint"
   },
   "dependencies": {
@@ -30,6 +31,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   }
 }
