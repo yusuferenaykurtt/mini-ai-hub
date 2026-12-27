@@ -1,12 +1,17 @@
-import { sohbetVarMi, sonMesajlar } from "@/lib/db";
+import { sohbetOnunMu, sonMesajlar } from "@/lib/db";
+import { aktifCalisan } from "@/lib/oturum";
 
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const id = Number((await params).id);
+  const calisanId = await aktifCalisan();
+  if (!calisanId) {
+    return Response.json({ hata: "Giriş yapmalısın" }, { status: 401 });
+  }
 
-  if (!Number.isInteger(id) || !sohbetVarMi(id)) {
+  const id = Number((await params).id);
+  if (!Number.isInteger(id) || !sohbetOnunMu(id, calisanId)) {
     return Response.json({ hata: "Sohbet bulunamadı" }, { status: 404 });
   }
 

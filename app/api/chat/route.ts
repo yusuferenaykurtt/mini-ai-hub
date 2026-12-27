@@ -1,11 +1,9 @@
 import { z } from "zod";
 import { ara } from "@/lib/ara";
-import { mesajEkle, sohbetOlustur, sohbetVarMi, sonMesajlar } from "@/lib/db";
+import { mesajEkle, sohbetOlustur, sohbetOnunMu, sonMesajlar } from "@/lib/db";
 import { llmAkis } from "@/lib/llm";
-import { soruyuTamamla } from "@/lib/soruyuTamamla";
 import { aktifCalisan } from "@/lib/oturum";
-
-
+import { soruyuTamamla } from "@/lib/soruyuTamamla";
 
 const IstekSemasi = z.object({
   sohbetId: z.number().int().positive().nullable(),
@@ -13,10 +11,11 @@ const IstekSemasi = z.object({
 });
 
 export async function POST(request: Request) {
-    const calisanId = await aktifCalisan();
+  const calisanId = await aktifCalisan();
   if (!calisanId) {
     return Response.json({ hata: "Giriş yapmalısın" }, { status: 401 });
   }
+
   const govde = await request.json().catch(() => null);
   const istek = IstekSemasi.safeParse(govde);
 
@@ -28,11 +27,11 @@ export async function POST(request: Request) {
   }
 
   const { soru } = istek.data;
-  if (istek.data.sohbetId && !sohbetVarMi(istek.data.sohbetId)) {
+  if (istek.data.sohbetId && !sohbetOnunMu(istek.data.sohbetId, calisanId)) {
     return Response.json({ hata: "Sohbet bulunamadı" }, { status: 404 });
   }
 
-  const sohbetId = istek.data.sohbetId ?? sohbetOlustur(soru.slice(0, 50));
+  const sohbetId = istek.data.sohbetId ?? sohbetOlustur(soru.slice(0, 50), calisanId);
   const headers = { "X-Sohbet-Id": String(sohbetId) };
   mesajEkle(sohbetId, { rol: "kullanici", metin: soru });
 
