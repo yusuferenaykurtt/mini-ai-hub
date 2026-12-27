@@ -20,6 +20,7 @@ Next.js ve TypeScript ile adım adım geliştirdiğim kurumsal yapay zekâ asist
 - Kullanıcı girişi (JWT, httpOnly çerez, hash'lenmiş parola)
 - Sohbetlere sahiplik kontrolü (IDOR koruması)
 - GitHub Actions ile otomatik kontrol (lint, test, build)
+- Sohbet silme ve yenilenmiş arayüz
 
 ## Kurulum
 ```bash

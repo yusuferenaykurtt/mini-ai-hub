@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-        "test": "tsx --test \"testler/*.test.ts\"",
+    "test": "tsx --test \"testler/*.test.ts\"",
     "lint": "eslint"
   },
   "dependencies": {
@@ -20,6 +20,7 @@
     "openai": "^7.82.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-markdown": "^10.1.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

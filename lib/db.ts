@@ -102,3 +102,10 @@ export function parcalariGetir(): KayitliParca[] {
     .all() as (Parca & { vektor: string })[];
   return satirlar.map((s) => ({ ...s, vektor: JSON.parse(s.vektor) }));
 }
+
+export function sohbetSil(id: number): void {
+  db.transaction(() => {
+    db.prepare("DELETE FROM mesajlar WHERE sohbet_id = ?").run(id);
+    db.prepare("DELETE FROM sohbetler WHERE id = ?").run(id);
+  })();
+}
