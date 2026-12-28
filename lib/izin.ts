@@ -19,7 +19,8 @@ db.exec(`
 
   INSERT OR IGNORE INTO calisanlar (id, ad, toplam_izin, kullanilan_izin) VALUES
     (1, 'Yusuf', 14, 6),
-    (2, 'Ayşe', 20, 12);
+    (2, 'Ayşe', 20, 12),
+    (3, 'Deneme', 14, 0);
 `);
 
 export type IzinBilgisi = { ad: string; toplam: number; kalan: number };

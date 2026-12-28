@@ -21,14 +21,18 @@ function parolaDogruMu(parola: string, kayitliHash: string): boolean {
 }
 
 function demoHesaplariEkle(): void {
-  const parola = process.env.DEMO_PAROLA;
-  if (!parola) return;
-
+  const hesaplar = [
+    { id: 1, ad: "yusuf", parola: process.env.DEMO_PAROLA },
+    { id: 2, ad: "ayse", parola: process.env.DEMO_PAROLA },
+    { id: 3, ad: "deneme", parola: process.env.DENEME_PAROLA },
+  ];
   const ekle = db.prepare(
     "INSERT OR IGNORE INTO hesaplar (calisan_id, kullanici_adi, parola_hash) VALUES (?, ?, ?)",
   );
-  for (const [id, ad] of [[1, "yusuf"], [2, "ayse"]] as const) {
-    ekle.run(id, ad, parolaHash(parola, randomBytes(16).toString("hex")));
+
+  for (const h of hesaplar) {
+    if (!h.parola) continue;
+    ekle.run(h.id, h.ad, parolaHash(h.parola, randomBytes(16).toString("hex")));
   }
 }
 
