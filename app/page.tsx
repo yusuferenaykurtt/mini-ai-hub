@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import MesajKutusu, { type Mesaj } from "./bilesenler/MesajKutusu";
 import YanPanel, { type Sohbet } from "./bilesenler/YanPanel";
+import Image from "next/image";
 
 const ORNEK_SORULAR = [
   "Kaç gün iznim kaldı?",
@@ -138,6 +139,7 @@ export default function Sayfa() {
           >
             Sohbetler
           </button>
+                    <Image src="/logo.png" alt="" width={36} height={36} unoptimized />
           <h1 className="text-lg font-semibold">Mini AI Hub</h1>
         </header>
 

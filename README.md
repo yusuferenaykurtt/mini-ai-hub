@@ -21,7 +21,9 @@ Next.js ve TypeScript ile adım adım geliştirdiğim kurumsal yapay zekâ asist
 - Sohbetlere sahiplik kontrolü (IDOR koruması)
 - GitHub Actions ile otomatik kontrol (lint, test, build)
 - Sohbet silme ve yenilenmiş arayüz
+**Canlı demo:** https://mini-ai-hub-yusuf-axdtf2hecvebarbh.swedencentral-01.azurewebsites.net
 
+Şirket içi bir uygulama senaryosu olduğu için kayıt ekranı yoktur. Deneme hesabı istek üzerine paylaşılır.
 ## Kurulum
 ```bash
 npm install
