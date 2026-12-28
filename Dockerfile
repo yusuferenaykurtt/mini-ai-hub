@@ -14,6 +14,7 @@ ENV DB_YOLU=/app/veri/hub.db
 COPY --from=derleme /app/.next/standalone ./
 COPY --from=derleme /app/.next/static ./.next/static
 COPY --from=derleme /app/public ./public
+COPY --from=derleme /app/veriler ./veriler
 RUN mkdir veri && chown node:node veri
 
 USER node

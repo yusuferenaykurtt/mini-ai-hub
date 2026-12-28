@@ -1,5 +1,6 @@
 import { parcalariGetir } from "./db";
 import { soruVektoru } from "./embedding";
+import { dokumaniIndeksle } from "./indeksle";
 import type { Parca } from "./parcala";
 
 export type BulunanParca = Parca & { skor: number };
@@ -19,6 +20,11 @@ function kosinusBenzerligi(a: number[], b: number[]): number {
 }
 
 export async function ara(soru: string, k = 3): Promise<BulunanParca[]> {
+  if (parcalariGetir().length === 0) {
+    console.log("Veritabanı boş, doküman indeksleniyor");
+    await dokumaniIndeksle();
+  }
+
   const vektor = await soruVektoru(soru);
 
   return parcalariGetir()
